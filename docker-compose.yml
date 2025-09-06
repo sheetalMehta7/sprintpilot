@@ -1,0 +1,31 @@
+services:
+  mongo:
+    image: mongo:7
+    ports: ["27017:27017"]
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:7
+    ports: ["6379:6379"]
+
+  api:
+    build: ./infra/docker/api
+    env_file: ./.env
+    ports: ["4000:4000"]
+    depends_on: [mongo, redis]
+    volumes:
+      - ./apps/api:/usr/src/app
+      - /usr/src/app/node_modules
+
+  web:
+    build: ./infra/docker/web
+    env_file: ./.env
+    ports: ["3000:3000"]
+    depends_on: [api]
+    volumes:
+      - ./apps/web:/usr/src/app
+      - /usr/src/app/node_modules
+
+volumes:
+  mongo_data:
